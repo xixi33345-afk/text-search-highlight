@@ -5,15 +5,45 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const start = source.indexOf('function compareText(');
 const end = source.indexOf('\n/* 对比窗口', start);
-const compare = new Function(source.slice(start, end) + '\nreturn compareText;')();
+const { compare, pair } = new Function(source.slice(start, end) + '\nreturn {compare:compareText, pair:pairCompareParts};')();
 
 function check(a, b) {
   const result = compare(a, b);
   const without = type => result.parts.filter(p => p.type !== type).map(p => p.text).join('');
   assert.equal(without('add'), a);
   assert.equal(without('del'), b);
+  const paired = pair(result.parts).flat();
+  assert.equal(paired.map(p => p.original).join(''), a);
+  assert.equal(paired.map(p => p.revised).join(''), b);
   return result;
 }
+
+test('双栏把一次改写配成一对，单侧变化在另一栏保留空位置', () => {
+  const { parts } = check('旧段。\n时间为周一。\n末尾', '时间为周三。\n末尾新增');
+  assert.deepEqual(pair(parts).flat().filter(p => p.changed), [
+    {original:'旧段。\n', revised:'', changed:true},
+    {original:'一', revised:'三', changed:true},
+    {original:'', revised:'新增', changed:true}
+  ]);
+});
+
+test('插入完整段落后两侧后文对齐，长篇相同内容不逐行生成节点', () => {
+  const common = '开头\n'.repeat(5000);
+  const result = check(common + '末尾', common + '第一行\n第二行\n末尾');
+  const blocks = pair(result.parts);
+  assert.ok(blocks.length <= 4);
+  assert.deepEqual(blocks.at(-1), [{original:'末尾', revised:'末尾', changed:false}]);
+});
+
+test('多处修改中完整插入或删除的一行不占用上一行的标点', () => {
+  const left = '周一复查。\n原句。\n结束。';
+  const right = '周三复查。\n原句。\n新增随访内容。\n结束。';
+  const line = '新增随访内容。\n';
+  assert.equal(check(left, right).parts.find(p => p.text.includes('随访')).text, line);
+  assert.equal(check(right, left).parts.find(p => p.text.includes('随访')).text, line);
+  const appended = check('原有文字。周一复查。\n保留段落。', '周三复查。\n保留段落。新加一段。');
+  assert.deepEqual(appended.parts.at(-1), {type:'add', text:'新加一段。'});
+});
 
 test('以文本 1 为原文，中文替换时先标删除，再标新增', () => {
   const { parts } = check('复查时间为周一。', '复查时间为周三。');
