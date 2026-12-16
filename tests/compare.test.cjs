@@ -1,0 +1,61 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const start = source.indexOf('function compareText(');
+const end = source.indexOf('\n/* 对比窗口', start);
+const compare = new Function(source.slice(start, end) + '\nreturn compareText;')();
+
+function check(a, b) {
+  const result = compare(a, b);
+  const without = type => result.parts.filter(p => p.type !== type).map(p => p.text).join('');
+  assert.equal(without('add'), a);
+  assert.equal(without('del'), b);
+  return result;
+}
+
+test('以文本 1 为原文，中文替换时先标删除，再标新增', () => {
+  const { parts } = check('复查时间为周一。', '复查时间为周三。');
+  assert.deepEqual(parts, [
+    {type:'same', text:'复查时间为周'}, {type:'del', text:'一'},
+    {type:'add', text:'三'}, {type:'same', text:'。'}
+  ]);
+});
+
+test('空单元格、换行、空格、相同输入和非基本平面字符', () => {
+  assert.deepEqual(check('', '').parts, []);
+  const text = 'a\n 😀\t0<em>原样</em>';
+  assert.deepEqual(check('', text).parts, [{type:'add', text}]);
+  assert.deepEqual(check(text, '').parts, [{type:'del', text}]);
+  assert.deepEqual(check(text, text).parts, [{type:'same', text}]);
+  assert.equal(check('😀甲\n乙','😃甲乙').parts[0].text, '😀');
+  assert.equal(check('甲乙', '甲\n乙').parts[1].text, '\n');
+});
+
+test('随机短文本与小规模动态规划计算的最少增删字符数一致', () => {
+  let seed = 17;
+  function random(n) { seed = (1664525 * seed + 1013904223) >>> 0; return seed % n; }
+  const text = () => Array.from({ length: random(23) }, () => '甲乙丙丁戊\n '[random(7)]).join('');
+  for (let t = 0; t < 1200; t++) {
+    const a = text(), b = text();
+    const { parts, coarse } = check(a, b);
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 0; i < a.length; i++) {
+      const row = [i + 1];
+      for (let j = 0; j < b.length; j++) row.push(a[i] === b[j] ? prev[j] : Math.min(row[j], prev[j + 1]) + 1);
+      prev = row;
+    }
+    assert.equal(coarse, false);
+    assert.equal(parts.reduce((n, p) => n + (p.type === 'same' ? 0 : p.text.length), 0), prev[b.length]);
+  }
+});
+
+test('长文本仅标注变化处，大幅改写仍可还原两份原文', () => {
+  const block = '模拟长文本的共同段落。\n'.repeat(8000);
+  const result = check('甲' + block + '乙' + block, '丙' + block + '丁' + block);
+  assert.equal(result.coarse, false);
+  assert.equal(result.parts.filter(p => p.type === 'add').map(p => p.text).join(''), '丙丁');
+  assert.equal(check('甲'.repeat(15000), '乙'.repeat(15000)).coarse, true);
+  check('甲'.repeat(3000) + block + '乙', '😀'.repeat(1400) + block + '丙');
+});

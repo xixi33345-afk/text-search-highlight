@@ -163,8 +163,8 @@ body.v-rec .lib-only{display:none!important}
 .libsub{color:var(--mut);font-size:13px;margin-bottom:18px}
 #libMsg{min-height:18px;font-size:12.5px;display:flex;align-items:center;gap:5px}
 
-.tool-grid{width:100%;max-width:930px;margin:0 auto 28px;display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tool-grid{width:100%;margin:0 auto 28px;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .tool-tile{aspect-ratio:1;min-width:0;padding:15px;background:var(--surface);border:1px solid var(--bd);
   border-radius:8px;box-shadow:var(--sh1);display:flex;flex-direction:column;gap:10px;overflow:hidden}
 .tool-tile:focus-within{border-color:var(--accbd);box-shadow:var(--ring)}
@@ -220,9 +220,55 @@ body.v-rec .lib-only{display:none!important}
 .history-actions .del{color:var(--dg)}
 .history-actions button:hover{background:var(--surface3);border-color:var(--bd)}
 @media (max-width:920px){.history-grid{grid-template-columns:1fr}}
-@media (max-width:800px){
-  .tool-grid{max-width:none;grid-template-columns:repeat(3,260px);overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
-  .tool-tile{scroll-snap-align:start}
+@media (max-width:1030px){
+  .tool-grid{max-width:660px;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:540px){
+  .tool-grid{grid-template-columns:1fr}
+  .tool-tile{aspect-ratio:auto;min-height:218px}
+}
+
+/* 文本对比 */
+.compare-preview{flex:1;display:grid;align-content:center;gap:8px;padding:12px;
+  background:var(--surface2);border:1px solid var(--bd);border-radius:8px;line-height:1.8}
+.compare-preview small{color:var(--mut)}
+.compare-add,.compare-del{padding:1px 0;font-weight:600;border-radius:2px}
+.compare-add{background:#cef5db;color:#116337;text-decoration:underline;text-underline-offset:3px}
+.compare-del{background:#ffe0df;color:#a51f2a;text-decoration:line-through}
+html[data-theme=dark] .compare-add{background:#18462e;color:#98f0b7}
+html[data-theme=dark] .compare-del{background:#5d282f;color:#ffc3c2}
+#compareDialog{width:min(1160px,96vw);max-width:96vw;height:min(900px,94dvh);max-height:96dvh;
+  padding:0;border:1px solid var(--bd);border-radius:var(--rl);background:var(--surface);color:var(--fg);box-shadow:var(--sh3)}
+#compareDialog::backdrop{background:rgba(12,23,42,.47)}
+#compareDialog[open]{display:flex;flex-direction:column}
+#compareDialog [hidden]{display:none}
+.compare-head,.compare-tools,.compare-label,.compare-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.compare-head{padding:12px 18px;border-bottom:1px solid var(--bd);background:var(--surface2)}
+.compare-head h2{font-size:19px}
+#compareContext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.compare-body{display:flex;flex:1;flex-direction:column;min-height:0;overflow:auto;gap:12px;padding:16px 18px}
+.compare-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.compare-side{display:flex;flex-direction:column;gap:7px;min-width:0}
+.compare-label label{font-weight:bold}
+.compare-label select{flex:1;max-width:100%;min-width:84px;width:100px}
+.compare-side textarea{resize:vertical;width:100%;height:clamp(92px,20vh,220px);font:var(--reading-size)/1.65 var(--font)}
+.compare-side textarea:read-only{background:var(--surface2)}
+.compare-side small{color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.compare-tools{padding-bottom:12px;border-bottom:1px solid var(--bd)}
+#compareRun{margin-left:auto}
+.compare-nav{font-size:13px}
+.compare-nav .compare-add,.compare-nav .compare-del{padding:2px 6px;text-decoration:none}
+#compareStatus{flex:1;min-width:110px;color:var(--mut)}
+#compareStatus.error{color:var(--dg)}
+#compareResult{flex:1;min-height:145px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;
+  font:var(--reading-size)/1.95 var(--font);padding:12px 14px;border:1px solid var(--bd);border-radius:var(--rm)}
+#compareResult .current{outline:2px solid var(--acc);outline-offset:2px}
+#compareResult:empty::before{content:'对比结果会显示在这里';color:var(--faint);font-size:14px}
+@media(max-width:700px){
+  .compare-inputs{grid-template-columns:1fr;gap:10px}
+  .compare-side textarea{height:84px}
+  .compare-body,.compare-head{padding:10px}
+  #compareResult{min-height:40vh}
 }
 
 /* 下载格式菜单 */
@@ -357,7 +403,7 @@ body.json-resizing,body.json-resizing *{cursor:col-resize!important;user-select:
 .field.jump-current{background:var(--accsoft);box-shadow:inset 4px 0 0 var(--acc)}
 .lb{color:var(--mut);font-size:var(--reading-size);word-break:break-word;line-height:1.6;padding-top:1px}
 .vwrap{min-width:0}
-.field-copybar{display:flex;justify-content:flex-start;margin-bottom:5px}
+.field-copybar{display:flex;gap:6px;justify-content:flex-start;margin-bottom:5px}
 .field-copybar .field-copybtn{white-space:nowrap;color:var(--acc);border-color:var(--accbd);background:var(--accsoft)}
 .color-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-right:2px}
 .color-label{font-size:12px;color:var(--mut);white-space:nowrap}
@@ -605,6 +651,10 @@ body:not(.v-conv) .conv-only{display:none!important}
   </div>
 
   <select id="fontSize" aria-label="阅读字号" title="调整文本、表格正文和 JSON 的字号，自动记住选择">
+    <option value="8">字号：8</option>
+    <option value="10">字号：10</option>
+    <option value="12">字号：12</option>
+    <option value="14">字号：14</option>
     <option value="16" selected>字号：16</option>
     <option value="18">字号：18</option>
     <option value="20">字号：20</option>
@@ -655,7 +705,7 @@ body:not(.v-conv) .conv-only{display:none!important}
       <h2>保卫双眼</h2>
       <span class="tag" id="libCount">0 条记录</span>
     </div>
-    <div class="libsub">粘贴文本、导入表格或美化 JSON。全部数据只保存在当前电脑的浏览器里。</div>
+    <div class="libsub">粘贴文本、导入表格、美化 JSON 或对比文本。全部数据只保存在当前电脑的浏览器里。</div>
     <div id="libMsg"></div>
     <div class="tool-grid">
       <section class="tool-tile" aria-labelledby="quickPasteTitle">
@@ -712,6 +762,23 @@ body:not(.v-conv) .conv-only{display:none!important}
           </div>
         </div>
       </section>
+
+      <section class="tool-tile" aria-labelledby="compareTitle">
+        <div class="tool-head">
+          <span class="tool-icon" aria-hidden="true">±</span>
+          <span class="tool-heading"><b id="compareTitle">文本对比</b><span>标出文本 2 相对文本 1 的增删</span></span>
+        </div>
+        <div class="tool-body">
+          <div class="compare-preview">
+            <div>复查时间改为<del class="compare-del">周一</del><ins class="compare-add">周三</ins>。</div>
+            <small>粘贴、选历史文本或导入两个文件</small>
+          </div>
+          <div class="tool-actions">
+            <button id="comparePairHome">选两个文件</button>
+            <button id="compareOpen" class="primary">打开对比</button>
+          </div>
+        </div>
+      </section>
     </div>
 
     <section class="history" aria-labelledby="historyTitle">
@@ -744,6 +811,51 @@ body:not(.v-conv) .conv-only{display:none!important}
   </div>
 </div>
 
+<dialog id="compareDialog" aria-labelledby="compareHeading">
+  <div class="compare-head">
+    <h2 id="compareHeading">文本对比</h2>
+    <span id="compareContext"></span>
+    <button id="compareClose">关闭 ×</button>
+  </div>
+  <div class="compare-body">
+    <div class="compare-inputs">
+      <div class="compare-side">
+        <div class="compare-label">
+          <label for="compareText1">文本 1 · 原文</label>
+          <select aria-label="文本 1 的来源"></select>
+          <button aria-label="选择文本 1 文件">选文件</button>
+        </div>
+        <textarea id="compareText1" spellcheck="false" placeholder="在这里粘贴原文，或从上方选择…"></textarea>
+        <small></small>
+      </div>
+      <div class="compare-side">
+        <div class="compare-label">
+          <label for="compareText2">文本 2 · 新版</label>
+          <select aria-label="文本 2 的来源"></select>
+          <button aria-label="选择文本 2 文件">选文件</button>
+        </div>
+        <textarea id="compareText2" spellcheck="false" placeholder="在这里粘贴新版，或从上方选择…"></textarea>
+        <small></small>
+      </div>
+    </div>
+    <div class="compare-tools">
+      <input type="file" id="compareFiles" accept=".txt,.md,.json,.csv,.tsv,.log,.xml,text/plain" multiple hidden>
+      <button id="comparePair">选两个文件</button>
+      <button id="compareSwap">⇄ 交换顺序</button>
+      <button id="compareClear">清空</button>
+      <button id="compareRun" class="primary" title="Ctrl + Enter">开始对比</button>
+    </div>
+    <div class="compare-nav">
+      <span class="compare-add" id="compareAdded">＋ 新增</span>
+      <span class="compare-del" id="compareRemoved">－ 删除</span>
+      <span id="compareStatus" role="status"></span>
+      <button id="comparePrev" disabled>↑ 上一处</button>
+      <button id="compareNext" disabled>↓ 下一处</button>
+    </div>
+    <div id="compareResult" role="region" tabindex="0" aria-label="文本 2 相对文本 1 的变化"></div>
+  </div>
+</dialog>
+
 <!-- 单个文件的记录视图 -->
 <form id="columnFilterBar" class="column-filterbar" hidden>
   <label for="columnFilterCol">表头筛选</label>
@@ -756,6 +868,7 @@ body:not(.v-conv) .conv-only{display:none!important}
   <input id="columnFilterText" type="text" autocomplete="off" placeholder="输入这列要包含的文字…" aria-label="该列包含的文字">
   <button id="columnFilterApply" type="submit" class="primary">筛选</button>
   <button id="columnFilterClear" type="button">清除筛选</button>
+  <button id="compareRow" type="button" title="选择当前这条记录的两个单元格">对比本条</button>
   <span id="columnFilterStatus" role="status" aria-live="polite"></span>
 </form>
 <form id="recordPager" class="record-pager" hidden aria-label="记录分页">
@@ -924,6 +1037,7 @@ body:not(.v-conv) .conv-only{display:none!important}
           <li>表格里的长内容默认折叠，可以用顶部的<b>「展开 / 折叠」</b>一次控制全部内容。</li>
           <li>大表格每页显示 <b>50 条</b>，用顶部<b>「上一页 / 下一页 / 跳页」</b>翻页。搜索、筛选和下载仍覆盖整份表格；左侧导航和搜索命中会自动跳到对应页。超过 50 条时，请输入关键词后<b>点击搜索或按回车</b>。</li>
           <li>表格每个字段正文左上角都有<b>「复制」</b>，可复制该字段的完整纯文本；折叠内容也会复制全文，编辑时复制当前正在修改的内容。</li>
+          <li>首页<b>「文本对比」</b>可粘贴两段文字、选历史文本或导入两份文本文件。表格点<b>「对比第 … 条」</b>选同一条记录的两列，也可点单元格的<b>「对比」</b>把它作为文本 1。文本 2 相对文本 1 新增的内容用绿色下划线标出，删除用红色删除线标出。对比不会修改原文。</li>
           <li>点击字段的<b>「修改」</b>后，先选中一段文字，再点红、绿、蓝等颜色按钮，最后点击<b>「保存」</b>。下载时选 <b>Excel（.xlsx）</b>可保留文字颜色；Markdown 附带 HTML 颜色样式，需要阅读器支持。CSV、TXT、JSON 下载只保留文字。</li>
           <li>用顶部<b>「表头筛选」</b>选择一列，输入该列要包含的文字，点击<b>「筛选」</b>或按回车，只显示符合条件的记录。英文不区分大小写，按原文包含匹配；点击<b>「清除筛选」</b>恢复。搜索和 JSON 美化可继续在筛选结果中使用。</li>
           <li>筛选条件也可选<b>「为空」</b>或<b>「不为空」</b>，无需输入关键词。空单元格、只有空格或换行的内容算为空；数字 0 和文字 false 算不为空。选好后点击<b>「筛选」</b>生效。</li>
@@ -940,7 +1054,7 @@ body:not(.v-conv) .conv-only{display:none!important}
           <li>两列导航顶部的 <b>‹</b> 可以各自收缩成序号窄栏，正文随之变宽；记录栏显示第几条，字段栏显示第几列，鼠标停留可查看完整编号、标题或表头。再点 <b>›</b> 展开，收缩状态会自动保留。</li>
           <li>导航列表单独滚动，顶部的展开 / 收缩按钮始终可见。</li>
           <li>滚动正文时，左侧自动高亮正文顶部正在阅读的记录，并把对应序号保持在可见范围内；字段导航也会切换到这条记录。搜索命中时，记录和字段导航会一起选中正确位置。</li>
-          <li>页面统一使用<b>宋体</b>。顶部<b>「字号」</b>提供 16、18、20、24、28、32 六档，粘贴文本、表格正文和 JSON 内容一起调整；浏览器会记住选择。</li>
+          <li>页面统一使用<b>宋体</b>。顶部<b>「字号」</b>提供 8、10、12、14、16、18、20、24、28、32 十档，粘贴文本、表格正文、对比和 JSON 内容一起调整，浏览器会记住选择。</li>
           <li><b>Aa</b> 区分大小写，<b>.*</b> 用正则（写错时输入框会变红），<b>仅命中</b>只显示有命中的记录。</li>
         </ul>
       </div>
@@ -2643,6 +2757,14 @@ function renderRecordPage() {
         copybtn.setAttribute('aria-label', copybtn.title);
         copybtn.onclick = () => copyFieldText(ve, copybtn);
         copybar.appendChild(copybtn);
+        if (headers.length > 1) {
+          const compare = document.createElement('button');
+          compare.className = 'mini';
+          compare.textContent = '对比';
+          compare.title = '以第 ' + (ri + 1) + ' 条的“' + h + '”为原文，对比同一条的其他列';
+          compare.onclick = () => openCompare(ri, ci);
+          copybar.appendChild(compare);
+        }
         wrap.prepend(copybar);
       }
       eb.onclick = () => (v.classList.contains('edit') ? saveCell(ve) : startEdit(ve));
@@ -4103,6 +4225,9 @@ function syncCurrentScopeButton(row) {
   btn.textContent = on ? '取消限定' : '只搜这条';
   label.textContent = valid ? '第 ' + (row + 1) + ' 条 · ' + idOf(row) : '当前无记录';
   label.title = valid ? label.textContent + ' · ' + titleOf(rows[row], row) : '';
+  $('#compareRow').disabled = !valid || headers.length < 2;
+  $('#compareRow').textContent = valid ? '对比第 ' + (row + 1) + ' 条' : '对比本条';
+  $('#compareRow').title = headers.length < 2 ? '对比需要至少两列' : '对比' + label.textContent + '的两个单元格';
   btn.title = on ? '取消限定，恢复搜索全部记录'
     : valid ? '只搜索' + label.textContent : '当前没有可搜索的记录';
 }
@@ -4336,9 +4461,309 @@ $('#cvOut').addEventListener('input', () => {
   cvSetStat($('#cvOut').value.length + ' 字符');
 });
 
+/* 按 Unicode 码点比较。相邻的增删合成一处，原文在前，新版在后。 */
+function compareText(original, revised) {
+  if (original === revised) return { parts: original ? [{type:'same', text:original}] : [], coarse:false };
+  if (!original || !revised) return { parts: [{type:original ? 'del' : 'add', text:original || revised}], coarse:false };
+  const a = Array.from(original), b = Array.from(revised);
+  const parts = [];
+  let budget = 2400000, coarse = false;
+  function emit(type, chars, start, end) {
+    if (start >= end) return;
+    const text = chars.slice(start, end).join('');
+    const last = parts[parts.length - 1];
+    if (last && last.type === type) last.text += text;
+    else parts.push({ type, text });
+  }
+
+  // Myers 最短编辑路径。只存每步到达的对角线，限制差异过多时的时间和内存。
+  function matches(i, j, n, m) {
+    const limit = Math.min(n + m, 1400);
+    if (Math.abs(n - m) > limit) return null;
+    const trace = [];
+    for (let d = 0; d <= limit; d++) {
+      if ((budget -= d + 1) < 0) return null;
+      const prev = trace[d - 1], next = new Int32Array(d + 1);
+      trace.push(next);
+      for (let p = 0; p <= d; p++) {
+        const k = 2 * p - d;
+        let x = !d ? 0 : p === 0 || (p < d && prev[p - 1] < prev[p]) ? prev[p] : prev[p - 1] + 1;
+        let y = x - k;
+        while (x < n && y < m && a[i + x] === b[j + y]) { x++; y++; }
+        next[p] = x;
+        if (x !== n || y !== m) continue;
+        const runs = [];
+        for (let step = d; step > 0; step--) {
+          const row = trace[step - 1];
+          const down = p === 0 || (p < step && row[p - 1] < row[p]);
+          if (!down) p--;
+          const fromX = row[p], fromY = fromX - (2 * p - step + 1);
+          const len = x - fromX - (down ? 0 : 1);
+          if (len) runs.push([i + x - len, j + y - len, len]);
+          x = fromX; y = fromY;
+        }
+        return runs.reverse();
+      }
+    }
+    return null;
+  }
+
+  function diff(i, endA, j, endB, depth) {
+    const start = i;
+    while (i < endA && j < endB && a[i] === b[j]) { i++; j++; }
+    emit('same', a, start, i);
+    const tail = endA;
+    while (endA > i && endB > j && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
+    const n = endA - i, m = endB - j;
+    const runs = n && m ? matches(i, j, n, m) : [];
+    if (runs) {
+      for (const [x, y, len] of runs) {
+        emit('del', a, i, x); emit('add', b, j, y);
+        emit('same', a, x, x + len);
+        i = x + len; j = y + len;
+      }
+    } else {
+      // 大幅改写时寻找共同片段，分段重试。无法细分的区间整体标为替换。
+      if (Math.min(n, m) >= 16 && depth < 8) {
+        const target = b.slice(j, endB).join('');
+        for (let t = 0; t <= 16; t++) {
+          const pos = 8 + (t % 2 ? -(t + 1) / 2 : t / 2);
+          const x = i + Math.floor((n - 16) * pos / 16);
+          const offset = target.indexOf(a.slice(x, x + 16).join(''));
+          if (offset < 0) continue;
+          const y = j + Array.from(target.slice(0, offset)).length;
+          diff(i, x, j, y, depth + 1);
+          emit('same', a, x, x + 16);
+          diff(x + 16, endA, y + 16, endB, depth + 1);
+          i = endA; j = endB;
+          break;
+        }
+      }
+      if (i < endA) coarse = true;
+    }
+    emit('del', a, i, endA); emit('add', b, j, endB);
+    emit('same', a, endA, tail);
+  }
+  diff(0, a.length, 0, b.length, 0);
+  return { parts, coarse };
+}
+
+/* 对比窗口只读取选定的内容，不切换页面或写入历史。 */
+const compareDialog = $('#compareDialog');
+const compareSides = $$('.compare-side').map(el => ({
+  el, input: el.querySelector('textarea'), select: el.querySelector('select'),
+  file: el.querySelector('button'), note: el.querySelector('small')
+}));
+let compareRecord = -1, compareSources = [], compareTarget = -1, compareVersion = 0;
+let compareChanges = [], compareIndex = -1;
+
+function compareStatus(message, error = false) {
+  $('#compareStatus').textContent = message;
+  $('#compareStatus').classList.toggle('error', error);
+}
+
+function resetComparison() {
+  compareVersion++;
+  compareChanges = []; compareIndex = -1;
+  $('#compareAdded').textContent = '＋ 新增';
+  $('#compareRemoved').textContent = '－ 删除';
+  $('#compareResult').replaceChildren();
+  $('#comparePrev').disabled = $('#compareNext').disabled = true;
+  const table = compareRecord >= 0;
+  const ready = compareSides.every(side => side.select.value !== '');
+  $('#compareRun').disabled = table && !ready;
+  compareStatus(table && !ready ? '请选择同一条记录的两个不同字段' : '以文本 1 为原文，查看文本 2 的变化');
+  compareSides.forEach((side, i) => {
+    const other = compareSides[1 - i].select.value;
+    if (table) for (const option of side.select.options) option.disabled = !!other && option.value === other;
+    const source = side.select.selectedIndex > 0 ? side.select.selectedOptions[0].text : side.filename;
+    side.note.textContent = source || (table ? '尚未选择' : '可直接粘贴或拖入文本文件');
+    if (source || side.input.value) side.note.textContent = (source ? source + ' · ' : '') + (side.input.value.length ? countCompareChars(side.input.value) + ' 字符' : '空文本');
+    side.note.title = side.note.textContent;
+  });
+}
+
+function setCompareSource(side) {
+  const key = side.select.value;
+  side.filename = '';
+  side.input.value = key === '' ? '' : compareSources[Number(key)].read();
+  side.input.scrollTop = 0;
+  resetComparison();
+  if (compareSides.every(s => s.select.value !== '')) runCompare();
+}
+
+function openCompare(row = -1, col = -1) {
+  const table = row >= 0;
+  if (table && (!rows[row] || headers.length < 2)) { flash('请选择至少有两列的记录', true); return; }
+  compareRecord = row;
+  const context = $('#compareContext');
+  context.title = context.textContent = table ? '第 ' + (row + 1) + ' 条 · ' + idOf(row) + ' · 仅对比本条记录'
+    : '仅在本机对比，关闭后清空本次内容';
+  $('#comparePair').hidden = table;
+  compareSources = table ? headers.map((h, ci) => ({
+    name: (ci + 1) + '. ' + (h || '未命名列'),
+    read: () => {
+      const cell = valueEls.find(v => v.row === row && v.col === ci);
+      return cell?.el.classList.contains('edit') ? readEditableText(cell.el).text : String(rows[row][ci] ?? '');
+    }
+  })) : lib.filter(item => itemKind(item) !== 'table').map(item => ({
+    name: itemTitle(item) + ' · ' + historyTime(item.added),
+    read: () => itemKind(item) === 'json' ? item.raw : String(item.rows?.[0]?.[0] ?? '')
+  }));
+  compareSides.forEach(side => {
+    side.select.replaceChildren(new Option(table ? '选择本条的列' : '选择历史文本', ''));
+    compareSources.forEach((source, i) => side.select.add(new Option(source.name, String(i))));
+    side.input.readOnly = side.file.hidden = table;
+    side.input.placeholder = table ? '选择上方表头后显示该单元格全文' : '在这里粘贴文本，或从上方选择…';
+    side.filename = side.input.value = '';
+  });
+  if (table && col >= 0) {
+    compareSides[0].select.value = String(col);
+    setCompareSource(compareSides[0]);
+  } else resetComparison();
+  compareDialog.showModal();
+  $('.compare-body').scrollTop = 0;
+  (table ? compareSides[col >= 0 ? 1 : 0].select : compareSides[0].input).focus();
+}
+
+function jumpCompare(index) {
+  const count = compareChanges.length;
+  if (!count) return;
+  compareChanges[compareIndex]?.classList.remove('current');
+  compareIndex = (index + count) % count;
+  const target = compareChanges[compareIndex];
+  target.classList.add('current');
+  const result = $('#compareResult');
+  result.scrollTop += target.getBoundingClientRect().top - result.getBoundingClientRect().top - result.clientHeight / 3;
+  compareStatus('第 ' + (compareIndex + 1) + ' / ' + count + ' 处变化' + (result.dataset.warning || ''));
+}
+
+function countCompareChars(text) {
+  let count = 0;
+  for (const char of text) count++;
+  return count;
+}
+
+function runCompare() {
+  if ($('#compareRun').disabled) return;
+  resetComparison();
+  const [a, b] = compareSides.map(side => side.input.value);
+  const result = $('#compareResult');
+  const { parts, coarse } = compareText(a, b);
+  const fragment = document.createDocumentFragment();
+  let added = 0, removed = 0, group = null;
+  for (const { type, text } of parts) {
+    if (type === 'same') { fragment.append(text); group = null; continue; }
+    if (!group) {
+      group = document.createElement('span');
+      compareChanges.push(group);
+      fragment.append(group);
+    }
+    const plus = type === 'add';
+    const mark = document.createElement(plus ? 'ins' : 'del');
+    mark.className = plus ? 'compare-add' : 'compare-del';
+    mark.title = plus ? '新增' : '删除';
+    mark.textContent = text.replace(/\n/g, '↵\n').replace(/\t/g, '⇥\t');
+    group.append(mark);
+    if (plus) added += countCompareChars(text);
+    else removed += countCompareChars(text);
+  }
+  result.append(fragment);
+  result.dataset.warning = coarse ? '（差异较大，部分整段标注）' : '';
+  result.scrollTop = 0;
+  $('#compareAdded').textContent = '＋ 新增 ' + added + ' 字符';
+  $('#compareRemoved').textContent = '－ 删除 ' + removed + ' 字符';
+  $('#comparePrev').disabled = $('#compareNext').disabled = compareChanges.length < 2;
+  if (!compareChanges.length) {
+    compareStatus(a ? '两份文本完全相同' : '两份文本均为空');
+    if (!a) result.textContent = '没有差异';
+  }
+  else jumpCompare(0);
+  if (result.getBoundingClientRect().top > compareDialog.getBoundingClientRect().bottom - 100) {
+    $('.compare-nav').scrollIntoView({ block: 'start' });
+  }
+}
+
+function pickCompareFiles(target = -1) {
+  compareTarget = target;
+  $('#compareFiles').multiple = target < 0;
+  $('#compareFiles').click();
+}
+
+async function loadCompareFiles(files, target) {
+  if (compareRecord >= 0) { compareStatus('请在本条记录中选择两个字段', true); return; }
+  if (files.length !== (target < 0 ? 2 : 1)) {
+    compareStatus('请一次选两个文件，或分别拖入左右文本框', true);
+    return;
+  }
+  const version = ++compareVersion;
+  compareStatus('正在读取文本…');
+  try {
+    const texts = await Promise.all(files.map(async file => {
+      if (!/\.(txt|md|json|csv|tsv|log|xml)$/i.test(file.name) && !file.type.startsWith('text/')) {
+        throw new Error('请选择 TXT、MD、JSON 等纯文本文件');
+      }
+      const text = decodeText(await file.arrayBuffer());
+      if (text.includes('\0')) throw new Error('文件含有非文本内容，请另存为 TXT 再试');
+      return text;
+    }));
+    if (version !== compareVersion || !compareDialog.open) return;
+    texts.forEach((text, i) => {
+      const side = compareSides[target < 0 ? i : target];
+      side.select.value = '';
+      side.filename = files[i].name;
+      side.input.value = text;
+    });
+    resetComparison();
+    if (compareSides.every(s => s.filename || s.input.value || s.select.value)) runCompare();
+  } catch (error) {
+    if (version === compareVersion) compareStatus('读取失败，请检查文件。' + error.message, true);
+  }
+}
+
+compareSides.forEach((side, i) => {
+  side.select.onchange = () => setCompareSource(side);
+  side.input.oninput = () => {
+    side.filename = side.select.value = '';
+    resetComparison();
+  };
+  side.file.onclick = () => pickCompareFiles(i);
+});
+$('#compareOpen').onclick = () => openCompare();
+$('#comparePairHome').onclick = () => { openCompare(); pickCompareFiles(); };
+$('#compareRow').onclick = () => openCompare(Number($('#scopeCurrentBtn').dataset.row));
+$('#comparePair').onclick = () => pickCompareFiles();
+$('#compareFiles').onchange = e => {
+  const files = Array.from(e.target.files);
+  e.target.value = '';
+  if (files.length) loadCompareFiles(files, compareTarget);
+};
+$('#compareRun').onclick = runCompare;
+$('#comparePrev').onclick = () => jumpCompare(compareIndex - 1);
+$('#compareNext').onclick = () => jumpCompare(compareIndex + 1);
+$('#compareSwap').onclick = () => {
+  const [a, b] = compareSides;
+  [a.input.value, b.input.value] = [b.input.value, a.input.value];
+  [a.select.value, b.select.value] = [b.select.value, a.select.value];
+  [a.filename, b.filename] = [b.filename, a.filename];
+  resetComparison();
+  runCompare();
+};
+$('#compareClear').onclick = () => {
+  compareSides.forEach(s => { s.input.value = s.filename = s.select.value = ''; });
+  resetComparison();
+};
+$('#compareClose').onclick = () => compareDialog.close();
+compareDialog.addEventListener('close', () => {
+  compareRecord = -1; compareSources = [];
+  compareSides.forEach(s => { s.input.value = s.filename = ''; s.select.replaceChildren(); });
+  $('#compareContext').textContent = $('#compareContext').title = '';
+  resetComparison();
+});
+
 /* 阅读字号：只调整排版，不重新生成内容或进入编辑。 */
 const READING_SIZE_KEY = 'tsh_reading_font_size';
-const READING_SIZES = [16, 18, 20, 24, 28, 32];
+const READING_SIZES = Array.from($('#fontSize').options, option => Number(option.value));
 function applyReadingSize(value, persist) {
   const size = READING_SIZES.includes(Number(value)) ? Number(value) : 16;
   document.documentElement.style.setProperty('--reading-size', size + 'px');
@@ -4432,6 +4857,7 @@ const hasFiles = e => {
 document.addEventListener('dragenter', e => {
   if (!hasFiles(e)) return;
   e.preventDefault();
+  if ($('#compareDialog').open) return;
   dragDepth++;
   $('#dropOver').classList.add('show');
   if (!cf) $('#drop').classList.add('over');
@@ -4443,12 +4869,18 @@ document.addEventListener('dragleave', e => {
   if (!dragDepth) { $('#dropOver').classList.remove('show'); $('#drop').classList.remove('over'); }
 });
 document.addEventListener('drop', e => {
+  if ($('#compareDialog').open && !hasFiles(e)) return;
   e.preventDefault();
   dragDepth = 0;
   $('#dropOver').classList.remove('show');
   $('#drop').classList.remove('over');
   const fs = (e.dataTransfer && e.dataTransfer.files) ? Array.from(e.dataTransfer.files) : [];
   if (!fs.length) return;
+  if ($('#compareDialog').open) {
+    const side = e.target.closest('.compare-side');
+    loadCompareFiles(fs, fs.length === 1 && side ? compareSides.findIndex(s => s.el === side) : -1);
+    return;
+  }
   // 在工作台里拖文件 = 换转换源，不进表格库
   if (document.body.classList.contains('v-conv')) { cvLoadFile(fs[0]); return; }
   handleFiles(fs);
@@ -4521,6 +4953,11 @@ $('#hOk').onclick = closeHelp;
 $('#hmask').addEventListener('click', e => { if (e.target.id === 'hmask') closeHelp(); });
 
 document.addEventListener('keydown', e => {
+  if ($('#compareDialog').open) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCompare(); }
+    if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); $('#compareDialog').close(); }
+    return;
+  }
   const editing = valueEls.find(v => v.el.classList.contains('edit'));
   const helpOpen = $('#hmask').classList.contains('open');
   // F1 / ? 打开操作说明（? 只在没聚焦输入框、没在编辑时生效）
