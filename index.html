@@ -4487,7 +4487,7 @@ function compareText(original, revised) {
   if (!original || !revised) return { parts: [{type:original ? 'del' : 'add', text:original || revised}], coarse:false };
   const a = Array.from(original), b = Array.from(revised);
   const parts = [];
-  let budget = 2400000, coarse = false;
+  let budget = 2400000, cellsLeft = 8000000, coarse = false;
   function emit(type, chars, start, end) {
     if (start >= end) return;
     const text = chars.slice(start, end).join('');
@@ -4496,9 +4496,43 @@ function compareText(original, revised) {
     else parts.push({ type, text });
   }
 
-  // Myers 最短编辑路径。只存每步到达的对角线，限制差异过多时的时间和内存。
+  // 大幅改写时，按字符找最长公共子序列。只保留一行长度，每格用一个字节记录方向。
+  // 整次对比共用计算上限，避免长文分段后反复分配大块内存。
+  function lcsMatches(i, j, n, m) {
+    if (n * m > cellsLeft) return null;
+    cellsLeft -= n * m;
+    const steps = new Uint8Array(n * m), row = new Uint32Array(m + 1);
+    for (let x = n - 1; x >= 0; x--) {
+      let diagonal = 0;
+      const offset = x * m;
+      for (let y = m - 1; y >= 0; y--) {
+        const below = row[y];
+        if (a[i + x] === b[j + y]) {
+          row[y] = diagonal + 1;
+        } else if (below >= row[y + 1]) {
+          steps[offset + y] = 1;
+        } else {
+          steps[offset + y] = 2;
+          row[y] = row[y + 1];
+        }
+        diagonal = below;
+      }
+    }
+    const runs = [];
+    for (let x = 0, y = 0; x < n && y < m;) {
+      const step = steps[x * m + y];
+      if (step === 1) { x++; continue; }
+      if (step === 2) { y++; continue; }
+      const start = x;
+      do { x++; y++; } while (x < n && y < m && !steps[x * m + y]);
+      runs.push([i + start, j + y - (x - start), x - start]);
+    }
+    return runs;
+  }
+
+  // 少量改动优先走 Myers。改动过多时换算法，不能据此认定整段都变了。
   function matches(i, j, n, m) {
-    const limit = Math.min(n + m, 1400);
+    const limit = Math.min(n + m, n * m <= cellsLeft ? 256 : 1400);
     if (Math.abs(n - m) > limit) return null;
     const trace = [];
     for (let d = 0; d <= limit; d++) {
@@ -4528,6 +4562,31 @@ function compareText(original, revised) {
     return null;
   }
 
+  // 超长文本按共同短语分段。在原文上分块建索引，逐字扫描新版，避免只抽查少数位置。
+  // 优先选靠近两边中部的位置。重复的短语只保留最靠中间的一次，限制索引大小。
+  function findAnchor(i, j, n, m) {
+    const width = 4;
+    if (Math.min(n, m) < width) return null;
+    const index = new Map();
+    const stride = Math.max(width, Math.ceil(n / 65536));
+    for (let x = 0; x <= n - width; x += stride) {
+      const key = a.slice(i + x, i + x + width).join('');
+      const prev = index.get(key);
+      if (prev === undefined || Math.abs(x - n / 2) < Math.abs(prev - n / 2)) index.set(key, x);
+    }
+    let best = null, distance = Infinity;
+    for (let y = 0; y <= m - width; y++) {
+      const x = index.get(b.slice(j + y, j + y + width).join(''));
+      if (x === undefined) continue;
+      const score = Math.abs(x / n - .5) + Math.abs(y / m - .5);
+      if (score < distance) {
+        distance = score;
+        best = [i + x, j + y, width];
+      }
+    }
+    return best;
+  }
+
   function diff(i, endA, j, endB, depth) {
     const start = i;
     while (i < endA && j < endB && a[i] === b[j]) { i++; j++; }
@@ -4535,7 +4594,7 @@ function compareText(original, revised) {
     const tail = endA;
     while (endA > i && endB > j && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
     const n = endA - i, m = endB - j;
-    const runs = n && m ? matches(i, j, n, m) : [];
+    const runs = n && m ? matches(i, j, n, m) ?? lcsMatches(i, j, n, m) : [];
     if (runs) {
       for (const [x, y, len] of runs) {
         emit('del', a, i, x); emit('add', b, j, y);
@@ -4543,23 +4602,16 @@ function compareText(original, revised) {
         i = x + len; j = y + len;
       }
     } else {
-      // 大幅改写时寻找共同片段，分段重试。无法细分的区间整体标为替换。
-      if (Math.min(n, m) >= 16 && depth < 8) {
-        const target = b.slice(j, endB).join('');
-        for (let t = 0; t <= 16; t++) {
-          const pos = 8 + (t % 2 ? -(t + 1) / 2 : t / 2);
-          const x = i + Math.floor((n - 16) * pos / 16);
-          const offset = target.indexOf(a.slice(x, x + 16).join(''));
-          if (offset < 0) continue;
-          const y = j + Array.from(target.slice(0, offset)).length;
-          diff(i, x, j, y, depth + 1);
-          emit('same', a, x, x + 16);
-          diff(x + 16, endA, y + 16, endB, depth + 1);
-          i = endA; j = endB;
-          break;
-        }
+      const anchor = depth < 8 && findAnchor(i, j, n, m);
+      if (anchor) {
+        const [x, y, len] = anchor;
+        diff(i, x, j, y, depth + 1);
+        emit('same', a, x, x + len);
+        diff(x + len, endA, y + len, endB, depth + 1);
+        i = endA; j = endB;
+      } else {
+        coarse = true;
       }
-      if (i < endA) coarse = true;
     }
     emit('del', a, i, endA); emit('add', b, j, endB);
     emit('same', a, endA, tail);
@@ -4568,10 +4620,9 @@ function compareText(original, revised) {
   // 多种位置都能还原原文时，优先按整行或整句标注，保留前一句的标点。
   for (let i = 1; i < parts.length - 1; i++) {
     const prev = parts[i - 1], change = parts[i], next = parts[i + 1];
-    if (change.type === 'same' || prev.type !== 'same' || next.type !== 'same' || prev.text.endsWith('\n')) continue;
-    const newline = change.text.indexOf('\n') + 1;
-    const lineEnd = change.text.slice(0, newline);
-    const ending = newline && next.text.startsWith(lineEnd) ? lineEnd : change.text.match(/^[。！？!?]+/)?.[0];
+    if (change.type === 'same' || prev.type !== 'same' || next.type !== 'same' || /(?:\n|\\n)$/.test(prev.text)) continue;
+    const lineEnd = change.text.match(/^.*?(?:\n|\\n)/)?.[0];
+    const ending = lineEnd && next.text.startsWith(lineEnd) ? lineEnd : change.text.match(/^[。！？!?]+/)?.[0];
     if (!ending || !next.text.startsWith(ending)) continue;
     if (ending.length === next.text.length && i + 2 < parts.length) continue;
     prev.text += ending;

@@ -63,10 +63,42 @@ test('空单元格、换行、空格、相同输入和非基本平面字符', ()
   assert.equal(check('甲乙', '甲\n乙').parts[1].text, '\n');
 });
 
+test('984 和 1128 字的两份大幅改写文本仍能逐处识别短标题', () => {
+  for (const newline of ['\\n', '\n', '']) {
+    const headings = Array.from({ length:24 }, (_, i) => `第${i + 1}节记录：${newline}`);
+    const make = (ch, size) => headings.map(h => ch.repeat(30) + h).join('').padEnd(size - 1, ch) + '。';
+    const a = make('甲', 984), b = make('乙', 1128);
+    for (const [left, right] of [[a, b], [b, a]]) {
+      const { parts, coarse } = check(left, right);
+      assert.equal(coarse, false);
+      assert.deepEqual(parts.filter(p => p.type === 'same').map(p => p.text), [...headings, '。']);
+      assert.equal(pair(parts).flat().filter(p => p.changed).length, 25);
+    }
+  }
+});
+
+test('单行大幅改写保留中间相同的短句和非基本平面字符', () => {
+  const middle = '统一安排😀周末见。';
+  const { parts } = check('甲'.repeat(2000) + middle + '乙'.repeat(2000),
+                          '丙'.repeat(2200) + middle + '丁'.repeat(1600));
+  assert.equal(parts.filter(p => p.type === 'same').map(p => p.text).join(''), middle);
+});
+
+test('标点重复、换行混用时，新增和删除都能保留原句的句尾', () => {
+  for (const end of ['。', '！', '？', '。\\n', '。\n']) {
+    const a = '甲段' + end + '乙段。', b = '丙段' + end + '新增' + end + '乙段。';
+    for (const [left, right] of [[a, b], [b, a]]) {
+      const result = check(left, right);
+      assert.equal(result.parts.find(p => p.text.includes('新增')).text, '新增' + end);
+    }
+  }
+});
+
 test('随机短文本与小规模动态规划计算的最少增删字符数一致', () => {
   let seed = 17;
   function random(n) { seed = (1664525 * seed + 1013904223) >>> 0; return seed % n; }
-  const text = () => Array.from({ length: random(23) }, () => '甲乙丙丁戊\n '[random(7)]).join('');
+  const alphabet = '甲乙丙丁戊\n 。！？\\n';
+  const text = () => Array.from({ length: random(23) }, () => alphabet[random(alphabet.length)]).join('');
   for (let t = 0; t < 1200; t++) {
     const a = text(), b = text();
     const { parts, coarse } = check(a, b);
